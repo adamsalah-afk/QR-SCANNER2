@@ -3,41 +3,99 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
-  <title>סורק QR — EOL / Fixed</title>
+  <title>סורק QR – EOL / Fixed</title>
   <script src="https://unpkg.com/html5-qrcode@2.3.8/html5-qrcode.min.js" type="text/javascript"></script>
   <style>
-    body { font-family: system-ui, -apple-system, sans-serif; background: #121212; color: #fff; text-align: center; margin: 0; padding: 14px; }
-    h2 { margin: 6px 0 12px; }
-    .mode-switch { display: flex; gap: 10px; justify-content: center; max-width: 440px; margin: 0 auto 10px; }
-    .mode-btn { flex: 1; padding: 14px 10px; font-size: 1.05rem; font-weight: bold; border-radius: 10px; border: 2px solid #444; background: #222; color: #ddd; cursor: pointer; touch-action: manipulation; }
-    .mode-btn.active-eol { background: #7f1d1d; border-color: #f87171; color: #fff; }
-    .mode-btn.active-fixed { background: #14532d; border-color: #4ade80; color: #fff; }
-    .counts-bar { display: flex; gap: 10px; max-width: 440px; margin: 0 auto 10px; }
-    .count-box { flex: 1; background: #1e1e1e; border-radius: 8px; padding: 8px; font-size: 0.95rem; border: 1px solid #333; }
-    #status { margin: 10px auto; padding: 12px; border-radius: 10px; font-size: 1.02rem; font-weight: bold; max-width: 440px; }
+    body {
+      font-family: system-ui, -apple-system, sans-serif;
+      background: #121212;
+      color: #fff;
+      text-align: center;
+      margin: 0;
+      padding: 14px;
+    }
+    h2 {
+      margin: 6px 0 12px;
+    }
+    .mode-switch {
+      display: flex;
+      gap: 10px;
+      justify-content: center;
+      max-width: 440px;
+      margin: 0 auto 10px;
+    }
+    .mode-btn {
+      flex: 1;
+      padding: 14px 10px;
+      font-size: 1.05rem;
+      font-weight: bold;
+      border-radius: 10px;
+      border: 2px solid #444;
+      background: #222;
+      color: #ddd;
+      cursor: pointer;
+      touch-action: manipulation;
+    }
+    .mode-btn.active-eol {
+      background: #7f1d1d;
+      border-color: #f87171;
+      color: #fff;
+    }
+    .mode-btn.active-fixed {
+      background: #14532d;
+      border-color: #4ade80;
+      color: #fff;
+    }
+    .counts-bar {
+      display: flex;
+      gap: 10px;
+      max-width: 440px;
+      margin: 0 auto 10px;
+    }
+    .count-box {
+      flex: 1;
+      background: #1e1e1e;
+      border-radius: 8px;
+      padding: 8px;
+      font-size: 0.95rem;
+      border: 1px solid #333;
+    }
+    #status {
+      margin: 10px auto;
+      padding: 12px;
+      border-radius: 10px;
+      font-size: 0.98rem;
+      font-weight: bold;
+      max-width: 440px;
+      line-height: 1.4;
+    }
     .ready { background: #1e293b; color: #38bdf8; }
     .success { background: #14532d; color: #4ade80; }
     .duplicate { background: #7f1d1d; color: #f87171; }
     .loading { background: #422006; color: #facc15; }
 
-    /* קוביית המצלמה באמצע הדף */
-    .center-cam-card {
-      width: 270px;
-      margin: 12px auto;
-      padding: 10px;
-      border-radius: 14px;
-      background: #1a1a1a;
-      border: 2px solid #38bdf8;
-      box-sizing: border-box;
+    .direct-link-btn {
+      display: inline-block;
+      margin: 6px auto 10px;
+      padding: 9px 14px;
+      border-radius: 8px;
+      background: #334155;
+      color: #fff;
+      text-decoration: none;
+      font-size: 0.9rem;
+      border: 1px solid #64748b;
     }
-    .cam-viewport {
-      position: relative;
-      width: 246px;
-      height: 246px;
-      margin: 0 auto;
-      border-radius: 10px;
+
+    #camera-box {
+      width: 100%;
+      max-width: 420px;
+      min-height: 290px;
+      margin: 12px auto;
+      border-radius: 14px;
       overflow: hidden;
+      border: 2px solid #333;
       background: #000;
+      position: relative;
       display: flex;
       align-items: center;
       justify-content: center;
@@ -45,67 +103,85 @@
     #live-video {
       width: 100%;
       height: 100%;
+      min-height: 290px;
       object-fit: cover;
       display: none;
     }
-    #reader {
-      width: 100%;
-      height: 100%;
-      display: none;
-    }
-    .qr-box-guide {
+    .scan-reticle {
       position: absolute;
-      width: 175px;
-      height: 175px;
-      border: 2px solid #38bdf8;
-      border-radius: 10px;
-      box-shadow: 0 0 0 999px rgba(0, 0, 0, 0.35);
+      width: 210px;
+      height: 210px;
+      border: 2px solid rgba(56, 189, 248, 0.85);
+      border-radius: 14px;
+      box-shadow: 0 0 0 9999px rgba(0, 0, 0, 0.35);
       pointer-events: none;
       display: none;
     }
-    .cam-actions {
-      display: flex;
-      gap: 6px;
-      margin-top: 8px;
-    }
-    .cam-mini-btn {
-      flex: 1;
-      padding: 9px 6px;
-      font-size: 0.85rem;
+    #start-live-btn {
+      padding: 14px 22px;
+      font-size: 1.05rem;
       font-weight: bold;
-      border-radius: 8px;
+      border-radius: 10px;
       border: none;
-      cursor: pointer;
-      touch-action: manipulation;
-    }
-    .btn-start { background: #2563eb; color: #fff; }
-    .btn-stop { background: #334155; color: #fff; }
-    .btn-capture {
-      width: 100%;
-      margin-top: 6px;
-      padding: 9px;
-      font-size: 0.85rem;
-      font-weight: bold;
-      border-radius: 8px;
-      border: 1px solid #4ade80;
-      background: #14532d;
+      background: #2563eb;
       color: #fff;
       cursor: pointer;
-      touch-action: manipulation;
+      z-index: 2;
     }
-
-    #manual-input { width: 100%; max-width: 440px; box-sizing: border-box; padding: 12px; font-size: 1rem; border-radius: 8px; border: none; margin-top: 10px; text-align: center; color: #000; }
-    ul { list-style: none; padding: 0; max-width: 440px; margin: 12px auto; text-align: right; }
-    li { background: #1e1e1e; padding: 8px 12px; margin-bottom: 6px; border-radius: 6px; display: flex; justify-content: space-between; font-size: 0.92rem; }
+    .cam-controls {
+      display: flex;
+      gap: 8px;
+      justify-content: center;
+      max-width: 420px;
+      margin: 8px auto 12px;
+    }
+    .cam-btn {
+      flex: 1;
+      padding: 10px;
+      font-size: 0.92rem;
+      border-radius: 8px;
+      border: 1px solid #444;
+      background: #222;
+      color: #eee;
+      cursor: pointer;
+    }
+    #manual-input {
+      width: 90%;
+      max-width: 400px;
+      padding: 12px;
+      font-size: 1rem;
+      border-radius: 8px;
+      border: 1px solid #444;
+      background: #1e1e1e;
+      color: #fff;
+      margin-top: 8px;
+      text-align: center;
+    }
+    .recent {
+      max-width: 420px;
+      margin: 14px auto 0;
+      text-align: right;
+      font-size: 0.9rem;
+      background: #1b1b1b;
+      padding: 10px 12px;
+      border-radius: 10px;
+      border: 1px solid #2c2c2c;
+    }
+    .recent-item {
+      padding: 4px 0;
+      border-bottom: 1px solid #2a2a2a;
+      word-break: break-all;
+    }
+    .recent-item:last-child { border-bottom: none; }
+    #reader, #frame-canvas { display: none; }
   </style>
 </head>
 <body>
-
   <h2>סורק QR רציף</h2>
 
   <div class="mode-switch">
-    <button type="button" id="btn-eol" class="mode-btn active-eol">EOL (לא תקין)</button>
-    <button type="button" id="btn-fixed" class="mode-btn">Fixed (תוקן)</button>
+    <button id="btn-eol" class="mode-btn active-eol" onclick="setMode('EOL')">מצב: EOL</button>
+    <button id="btn-fixed" class="mode-btn" onclick="setMode('Fixed')">מצב: Fixed</button>
   </div>
 
   <div class="counts-bar">
@@ -113,80 +189,55 @@
     <div class="count-box">Fixed: <strong id="fixed-count">0</strong></div>
   </div>
 
-  <div id="status" class="ready">מאתחל סורק QR...</div>
+  <div id="status" class="loading">טוען נתונים קיימים מהגיליון...</div>
 
-  <!-- קוביית מצלמה קטנה באמצע הדף -->
-  <div class="center-cam-card">
-    <div class="cam-viewport">
-      <video id="live-video" playsinline autoplay muted></video>
-      <div id="qr-guide" class="qr-box-guide"></div>
-      <div id="reader"></div>
-      <span id="cam-placeholder" style="color:#94a3b8; font-size:0.88rem; padding:10px;">לחץ "הפעל לייב" לסריקה רציפה</span>
-    </div>
+  <a id="direct-script-link" class="direct-link-btn" href="https://script.google.com/a/macros/team-li.me/s/AKfycbxFMiXSd0pH0o0Z5xrXuuAaMA-LsLv62tEkQxrLStnWcudrBO3232fXjyiHvBJafkVdFw/exec" target="_blank" rel="noopener noreferrer">
+    פתיחת קישור Apps Script ישירות (לבדיקת התחברות)
+  </a>
 
-    <div class="cam-actions">
-      <button type="button" id="btn-live" class="cam-mini-btn btn-start">▶ הפעל לייב</button>
-      <button type="button" id="btn-stop" class="cam-mini-btn btn-stop">⏹ כבה</button>
-    </div>
-
-    <button type="button" id="btn-snap" class="btn-capture">📷 סרוק דרך מצלמת הטלפון</button>
-    <input type="file" id="photo-input" accept="image/*" capture="environment" style="display:none;">
+  <div id="camera-box">
+    <button id="start-live-btn" onclick="startLiveCamera()">הפעל לייב</button>
+    <video id="live-video" playsinline muted autoplay></video>
+    <div id="scan-reticle" class="scan-reticle"></div>
   </div>
 
-  <canvas id="capture-canvas" style="display:none;"></canvas>
+  <div class="cam-controls">
+    <button class="cam-btn" onclick="startLiveCamera()">רענן מצלמה</button>
+    <button class="cam-btn" onclick="stopLiveCamera()">עצור מצלמה</button>
+  </div>
 
-  <input type="text" id="manual-input" placeholder="או הקלד / סרוק ידנית ולחץ Enter..." autocomplete="off">
+  <div id="reader"></div>
+  <canvas id="frame-canvas"></canvas>
 
-  <ul id="history"></ul>
+  <input id="manual-input" type="text" placeholder="או הקלד / סרוק ידנית ולחץ Enter" autocomplete="off" />
+
+  <div class="recent">
+    <div><strong>סריקות אחרונות:</strong></div>
+    <div id="recent-list">אין עדיין סריקות בסשן זה</div>
+  </div>
 
   <script>
+    const API_URL = 'https://script.google.com/a/macros/team-li.me/s/AKfycbxFMiXSd0pH0o0Z5xrXuuAaMA-LsLv62tEkQxrLStnWcudrBO3232fXjyiHvBJafkVdFw/exec';
+
     let currentMode = 'EOL';
+    let lastCode = '';
+    let lastScanTime = 0;
+    let isSending = false;
+    let codesLoaded = false;
+    let authBlocked = false;
+
     let eolCount = 0;
     let fixedCount = 0;
-    let scannedSet = new Set();
-    let lastScannedCode = "";
-    let lastScanTime = 0;
-    const SAME_CODE_COOLDOWN_MS = 2000;
+    const scannedSet = new Set();
+    const recentLogs = [];
 
-    let liveStream = null;
-    let liveLoopTimer = null;
-    let isLiveRunning = false;
+    let videoStream = null;
+    let scanTimer = null;
     let barcodeDetector = null;
     let html5QrCode = null;
-    let codesLoaded = false;
-
-    const videoEl = document.getElementById('live-video');
-    const guideEl = document.getElementById('qr-guide');
-    const readerEl = document.getElementById('reader');
-    const placeholderEl = document.getElementById('cam-placeholder');
-    const canvasEl = document.getElementById('capture-canvas');
-
-    function refreshCountsUI() {
-      document.getElementById('eol-count').innerText = eolCount;
-      document.getElementById('fixed-count').innerText = fixedCount;
-    }
-
-    function updateStatus(text, className) {
-      const el = document.getElementById('status');
-      el.innerText = text;
-      el.className = className;
-    }
-
-    function setMode(mode) {
-      currentMode = mode;
-      const eolBtn = document.getElementById('btn-eol');
-      const fixedBtn = document.getElementById('btn-fixed');
-      eolBtn.className = 'mode-btn' + (mode === 'EOL' ? ' active-eol' : '');
-      fixedBtn.className = 'mode-btn' + (mode === 'Fixed' ? ' active-fixed' : '');
-      const activeCount = mode === 'Fixed' ? fixedCount : eolCount;
-      updateStatus(`מצב פעיל: ${mode} (${activeCount})`, 'ready');
-    }
-
-    document.getElementById('btn-eol').addEventListener('click', () => setMode('EOL'));
-    document.getElementById('btn-fixed').addEventListener('click', () => setMode('Fixed'));
-
     let audioCtx = null;
-    function beep(freq, duration, type = 'sine') {
+
+    function playBeep(ok) {
       try {
         if (!audioCtx) {
           audioCtx = new (window.AudioContext || window.webkitAudioContext)();
@@ -196,94 +247,165 @@
         }
         const osc = audioCtx.createOscillator();
         const gain = audioCtx.createGain();
-        osc.type = type;
-        osc.frequency.value = freq;
+        osc.type = ok ? 'sine' : 'sawtooth';
+        osc.frequency.value = ok ? 880 : 240;
+        gain.gain.value = 0.12;
         osc.connect(gain);
         gain.connect(audioCtx.destination);
         osc.start();
-        setTimeout(() => {
-          try { osc.stop(); } catch (e) {}
-        }, duration);
+        setTimeout(() => osc.stop(), ok ? 120 : 260);
       } catch (e) {}
     }
 
-    function addHistoryItem(code, labelText) {
-      const ul = document.getElementById('history');
-      const li = document.createElement('li');
-      li.innerHTML = `<span>${code}</span><span>${labelText}</span>`;
-      ul.prepend(li);
-      if (ul.children.length > 10) ul.lastChild.remove();
+    function updateStatus(msg, cls) {
+      const el = document.getElementById('status');
+      el.textContent = msg;
+      el.className = cls;
     }
 
-    function processCode(rawCode) {
-      const code = String(rawCode).trim();
+    function refreshCountsUI() {
+      document.getElementById('eol-count').textContent = eolCount;
+      document.getElementById('fixed-count').textContent = fixedCount;
+    }
+
+    function addRecentLog(text) {
+      recentLogs.unshift(text);
+      if (recentLogs.length > 6) recentLogs.pop();
+      document.getElementById('recent-list').innerHTML = recentLogs
+        .map(item => `<div class="recent-item">${item}</div>`)
+        .join('');
+    }
+
+    function setMode(mode) {
+      currentMode = mode;
+      const btnEol = document.getElementById('btn-eol');
+      const btnFixed = document.getElementById('btn-fixed');
+
+      if (mode === 'EOL') {
+        btnEol.className = 'mode-btn active-eol';
+        btnFixed.className = 'mode-btn';
+      } else {
+        btnEol.className = 'mode-btn';
+        btnFixed.className = 'mode-btn active-fixed';
+      }
+
+      if (codesLoaded) {
+        const activeCount = currentMode === 'Fixed' ? fixedCount : eolCount;
+        if (authBlocked) {
+          updateStatus(`מצב: ${currentMode} | גישת Sheets חסומה (401) – התחבר ל-team-li.me`, 'duplicate');
+        } else {
+          updateStatus(`מצב: ${currentMode} (${activeCount}) | מוכן לסריקת QR`, 'ready');
+        }
+      }
+    }
+
+    async function postToApi(payload) {
+      const res = await fetch(API_URL, {
+        method: 'POST',
+        credentials: 'include',
+        headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+        body: JSON.stringify(payload)
+      });
+
+      if (!res.ok) {
+        const err = new Error(`שגיאת רשת (${res.status})`);
+        err.status = res.status;
+        throw err;
+      }
+
+      const text = await res.text();
+      try {
+        return JSON.parse(text);
+      } catch (e) {
+        const err = new Error('השרת החזיר דף התחברות במקום נתונים (ודא התחברות ל-team-li.me)');
+        err.status = 401;
+        throw err;
+      }
+    }
+
+    async function processCode(rawCode) {
+      const code = String(rawCode || '').trim();
       if (!code) return;
 
       const now = Date.now();
-      if (code === lastScannedCode && (now - lastScanTime) < SAME_CODE_COOLDOWN_MS) {
-        return;
-      }
-      lastScannedCode = code;
+      if (code === lastCode && (now - lastScanTime) < 1800) return;
+      if (isSending) return;
+
+      lastCode = code;
       lastScanTime = now;
 
-      if (scannedSet.has(code)) {
-        beep(200, 300, 'sawtooth');
-        updateStatus("⚠️ כפילות: " + code + " — המשך לסרוק QR הבא", "duplicate");
-        addHistoryItem(code, "❌ כפילות");
+      if (!codesLoaded) {
+        updateStatus('המתן לסיום טעינת הנתונים הקיימים...', 'loading');
         return;
       }
 
+      if (scannedSet.has(code)) {
+        playBeep(false);
+        if (navigator.vibrate) navigator.vibrate([120, 60, 120]);
+        updateStatus(`כפול! הקוד "${code}" כבר קיים בגיליון`, 'duplicate');
+        addRecentLog(`כפול (${currentMode}): ${code}`);
+        return;
+      }
+
+      isSending = true;
       const modeToSave = currentMode;
-      scannedSet.add(code);
-      if (modeToSave === 'Fixed') {
-        fixedCount += 1;
-      } else {
-        eolCount += 1;
-      }
-      refreshCountsUI();
+      updateStatus(`שומר "${code}" כ-${modeToSave}...`, 'loading');
 
-      beep(850, 120, 'sine');
-      const modeTotal = modeToSave === 'Fixed' ? fixedCount : eolCount;
-      updateStatus(`✅ נשמר כ-${modeToSave} (${modeTotal}): ${code} — מוכן ל-QR הבא`, "success");
-      addHistoryItem(code, `✅ ${modeToSave}`);
+      try {
+        const result = await postToApi({
+          action: 'addCode',
+          code: code,
+          statusType: modeToSave
+        });
 
-      google.script.run
-        .withFailureHandler((err) => {
-          scannedSet.delete(code);
-          if (modeToSave === 'Fixed') {
-            fixedCount = Math.max(0, fixedCount - 1);
-          } else {
-            eolCount = Math.max(0, eolCount - 1);
-          }
-          refreshCountsUI();
-          updateStatus("שגיאת שמירה: " + (err && err.message ? err.message : "נסה שוב"), "duplicate");
-        })
-        .addCodeToSheet(code, modeToSave);
-    }
+        isSending = false;
+        authBlocked = false;
 
-    async function stopLiveCamera() {
-      isLiveRunning = false;
-      if (liveLoopTimer) {
-        clearInterval(liveLoopTimer);
-        liveLoopTimer = null;
-      }
-      if (liveStream) {
-        liveStream.getTracks().forEach(track => track.stop());
-        liveStream = null;
-      }
-      videoEl.srcObject = null;
-      videoEl.style.display = 'none';
-      guideEl.style.display = 'none';
-      placeholderEl.style.display = 'block';
+        if (!result || !result.ok) {
+          playBeep(false);
+          updateStatus('שגיאה: ' + (result && result.error ? result.error : 'שמירה נכשלה'), 'duplicate');
+          return;
+        }
 
-      if (html5QrCode && html5QrCode.isScanning) {
-        try { await html5QrCode.stop(); } catch (e) {}
+        if (result.duplicate) {
+          scannedSet.add(code);
+          playBeep(false);
+          if (navigator.vibrate) navigator.vibrate([120, 60, 120]);
+          updateStatus(`כפול! הקוד "${code}" כבר קיים בגיליון`, 'duplicate');
+          addRecentLog(`כפול בגיליון: ${code}`);
+          return;
+        }
+
+        scannedSet.add(code);
+        if (typeof result.eolCount === 'number') eolCount = result.eolCount;
+        else if (modeToSave === 'EOL') eolCount++;
+
+        if (typeof result.fixedCount === 'number') fixedCount = result.fixedCount;
+        else if (modeToSave === 'Fixed') fixedCount++;
+
+        refreshCountsUI();
+        playBeep(true);
+        if (navigator.vibrate) navigator.vibrate(90);
+
+        const activeCount = currentMode === 'Fixed' ? fixedCount : eolCount;
+        updateStatus(`נשמר (${modeToSave}): ${code} | סה"כ ${currentMode}: ${activeCount}`, 'success');
+        addRecentLog(`נשמר [${modeToSave}]: ${code}`);
+      } catch (err) {
+        isSending = false;
+        playBeep(false);
+        if (err && err.status === 401) {
+          authBlocked = true;
+          updateStatus('חסימת הרשאה (401): פתח את הקישור למעלה והתחבר לחשבון team-li.me', 'duplicate');
+        } else {
+          updateStatus('שגיאת תקשורת: ' + (err && err.message ? err.message : err), 'duplicate');
+        }
       }
-      readerEl.style.display = 'none';
     }
 
     async function scanFrameFromVideo() {
-      if (!isLiveRunning || videoEl.readyState < 2) return;
+      const videoEl = document.getElementById('live-video');
+      const canvasEl = document.getElementById('frame-canvas');
+      if (!videoStream || videoEl.readyState < 2 || isSending) return;
 
       if (barcodeDetector) {
         try {
@@ -306,13 +428,13 @@
           ctx.drawImage(videoEl, 0, 0, vw, vh);
 
           if (!html5QrCode) {
-            html5QrCode = new Html5Qrcode("reader", {
+            html5QrCode = new Html5Qrcode('reader', {
               formatsToSupport: [Html5QrcodeSupportedFormats.QR_CODE]
             });
           }
           const dataUrl = canvasEl.toDataURL('image/jpeg', 0.7);
           const blob = await (await fetch(dataUrl)).blob();
-          const file = new File([blob], "frame.jpg", { type: "image/jpeg" });
+          const file = new File([blob], 'frame.jpg', { type: 'image/jpeg' });
           const decoded = await html5QrCode.scanFile(file, false);
           if (decoded) {
             processCode(decoded);
@@ -337,97 +459,81 @@
         }
       }
 
-      updateStatus("פותח מצלמה חיה בקובייה...", "loading");
-
-      if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
-        updateStatus("הדפדפן חסם מצלמה חיה — השתמש בכפתור הסריקה שבקובייה", "duplicate");
-        return;
-      }
+      const videoEl = document.getElementById('live-video');
+      const startBtn = document.getElementById('start-live-btn');
+      const reticle = document.getElementById('scan-reticle');
 
       try {
-        try {
-          liveStream = await navigator.mediaDevices.getUserMedia({
-            video: { facingMode: { ideal: "environment" } },
-            audio: false
-          });
-        } catch (envErr) {
-          liveStream = await navigator.mediaDevices.getUserMedia({
-            video: true,
-            audio: false
-          });
+        if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+          throw new Error('הדפדפן לא תומך ב-getUserMedia');
         }
 
-        placeholderEl.style.display = 'none';
-        videoEl.srcObject = liveStream;
+        videoStream = await navigator.mediaDevices.getUserMedia({
+          video: { facingMode: { ideal: 'environment' } },
+          audio: false
+        });
+
+        videoEl.srcObject = videoStream;
         videoEl.style.display = 'block';
-        guideEl.style.display = 'block';
+        reticle.style.display = 'block';
+        startBtn.style.display = 'none';
         await videoEl.play();
 
-        isLiveRunning = true;
-        liveLoopTimer = setInterval(scanFrameFromVideo, 350);
-
+        scanTimer = setInterval(scanFrameFromVideo, 350);
         const activeCount = currentMode === 'Fixed' ? fixedCount : eolCount;
-        updateStatus(`מצלמה חיה פעילה (QR) | מצב: ${currentMode} (${activeCount})`, "ready");
+        updateStatus(`מצלמה חיה פעילה | מצב: ${currentMode} (${activeCount})`, 'ready');
       } catch (err) {
-        await stopLiveCamera();
-        const msg = (err && err.message) ? err.message : String(err || "שגיאת גישה למצלמה");
-        updateStatus("מצלמה חיה נחסמה ב-iframe: " + msg, "duplicate");
+        videoEl.style.display = 'none';
+        reticle.style.display = 'none';
+        startBtn.style.display = 'inline-block';
+        updateStatus('שגיאת מצלמה: ' + (err && err.message ? err.message : err), 'duplicate');
       }
     }
 
-    document.getElementById('btn-live').addEventListener('click', startLiveCamera);
-    document.getElementById('btn-stop').addEventListener('click', async () => {
-      await stopLiveCamera();
-      const activeCount = currentMode === 'Fixed' ? fixedCount : eolCount;
-      updateStatus(`מצלמה כבויה | מצב: ${currentMode} (${activeCount})`, "ready");
-    });
-
-    const photoInput = document.getElementById('photo-input');
-    document.getElementById('btn-snap').addEventListener('click', () => {
-      photoInput.value = '';
-      photoInput.click();
-    });
-
-    photoInput.addEventListener('change', async (e) => {
-      const file = e.target.files && e.target.files[0];
-      if (!file) return;
-      if (typeof Html5Qrcode === 'undefined') {
-        updateStatus("ספריית הסריקה לא נטענה", "duplicate");
-        return;
+    async function stopLiveCamera() {
+      if (scanTimer) {
+        clearInterval(scanTimer);
+        scanTimer = null;
       }
-      updateStatus("מפענח QR...", "loading");
+      if (videoStream) {
+        videoStream.getTracks().forEach(t => t.stop());
+        videoStream = null;
+      }
+      const videoEl = document.getElementById('live-video');
+      const startBtn = document.getElementById('start-live-btn');
+      const reticle = document.getElementById('scan-reticle');
+      videoEl.srcObject = null;
+      videoEl.style.display = 'none';
+      reticle.style.display = 'none';
+      startBtn.style.display = 'inline-block';
+    }
+
+    async function loadExistingCodes() {
       try {
-        if (!html5QrCode) {
-          html5QrCode = new Html5Qrcode("reader", {
-            formatsToSupport: [Html5QrcodeSupportedFormats.QR_CODE]
-          });
-        }
-        const decodedText = await html5QrCode.scanFile(file, true);
-        processCode(decodedText);
-      } catch (err) {
-        updateStatus("לא זוהה QR ברור — נסה שוב", "duplicate");
-      }
-    });
+        const data = await postToApi({ action: 'getExisting' });
+        authBlocked = false;
+        scannedSet.clear();
+        const eolList = (data && data.eolCodes) || [];
+        const fixedList = (data && data.fixedCodes) || [];
+        eolList.forEach(c => scannedSet.add(String(c).trim()));
+        fixedList.forEach(c => scannedSet.add(String(c).trim()));
 
-    function loadExistingCodes() {
-      google.script.run
-        .withSuccessHandler((data) => {
-          const eolList = (data && data.eolCodes) || [];
-          const fixedList = (data && data.fixedCodes) || [];
-          eolList.forEach(c => scannedSet.add(String(c).trim()));
-          fixedList.forEach(c => scannedSet.add(String(c).trim()));
-          eolCount = eolList.length;
-          fixedCount = fixedList.length;
-          refreshCountsUI();
-          codesLoaded = true;
-          const activeCount = currentMode === 'Fixed' ? fixedCount : eolCount;
-          updateStatus(`מוכן לסריקת QR | מצב: ${currentMode} (${activeCount})`, "ready");
-        })
-        .withFailureHandler((err) => {
-          codesLoaded = true;
-          updateStatus("שגיאה בטעינת נתונים: " + (err && err.message ? err.message : "בדוק הרשאות"), "duplicate");
-        })
-        .getExistingCodes();
+        eolCount = eolList.length;
+        fixedCount = fixedList.length;
+        refreshCountsUI();
+        codesLoaded = true;
+
+        const activeCount = currentMode === 'Fixed' ? fixedCount : eolCount;
+        updateStatus(`מוכן לסריקת QR | מצב: ${currentMode} (${activeCount})`, 'ready');
+      } catch (err) {
+        codesLoaded = true;
+        if (err && err.status === 401) {
+          authBlocked = true;
+          updateStatus('שגיאת הרשאה (401): לחץ על הכפתור למטה להתחברות ל-team-li.me ואז רענן', 'duplicate');
+        } else {
+          updateStatus('שגיאה בטעינת נתונים: ' + (err && err.message ? err.message : err), 'duplicate');
+        }
+      }
     }
 
     window.addEventListener('load', () => {
